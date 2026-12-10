@@ -27,7 +27,7 @@ Three ways in, from no effort to full control. The live admin UI (approve paymen
 
 | | What you get | Effort |
 | --- | --- | --- |
-| **Watch** | [**Recorded demo**](https://agent-gate-murex.vercel.app/tour): a real run played back step by step (a payment, a limit hit, a prompt injection, a tampered audit row, a kill switch), with the audit rows it wrote. No login. | A click |
+| **Watch** | [**Recorded demo**](https://agent-gate-murex.vercel.app/tour): a real run played back step by step (a payment, a limit hit, a prompt injection, a tampered audit row, a kill switch), with the audit rows it wrote. Further down the same page, **Be the approver** (when switched on) runs fixed scenarios on the deployed gate with mock tools, and you click Approve or Deny. No login. | A click |
 | **Run it in your browser** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/boyndasouth/AgentGate?quickstart=1) brings up the whole stack in a cloud dev container, then you run the demo and the 36-case suite from its terminal. Needs a GitHub account. | A few minutes the first time (it builds the broker image) |
 | **Run it on your machine** | Docker and Python 3.10+. Linux, macOS, WSL: `bash scripts/quickstart.sh`. Windows: the [PowerShell quickstart](#quickstart-windows-powershell). | About 5 minutes |
 

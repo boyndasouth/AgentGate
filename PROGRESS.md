@@ -6,6 +6,12 @@
 
 **Repo:** github.com/boyndasouth/AgentGate (branch main, Day 12 follow-up at ba5f164) · **Broker:** https://agentgate-broker.onrender.com (Day 13 patch is OpenAPI v0.10.0) · **Admin UI:** Vercel, root dir `ui/` · **DB:** Supabase, session pooler; OpenFGA in its own `openfga` schema · **Slack:** two apps in one workspace, channel `C0CHR0W285R` · **Auth0:** one Regular Web App "AgentGate Admin", sign-ups disabled; Day 13 adds an API ("AgentGate API") and one M2M application per self-login agent (to be created, see `deploy/auth0/README.md`)
 
+## Sandbox fixes before sharing the link (2026-12-09)
+- [x] No Slack posts for `sbx.*` approvals; `/api/sandbox/wake` and a "waking up" message on `/tour`; `decide` goes on only when the ownership check says pending (202); README mentions the panel.
+- Tested: `broker/tests/test_quiet_tools.py` 4/4; the five scenarios, Approve, Deny, another visitor's approval and a second decision against a local broker, OpenFGA and Postgres 16; broker down (503, nothing recorded); suite 36/36; `svelte-check` 0 errors, build ok, smoke passed; the panel in headless Chrome.
+- Not tested: Docker, real Slack, Render, Vercel.
+- [ ] Shiwin: apply `sandbox.patch`, push, confirm `/tour` on the deployed site, run one escalating scenario and check nothing arrives in Slack.
+
 ## Try it: tour page, Codespaces, README section (2026-11-18)
 - [x] **Public `/tour`** (`ui/src/routes/tour/`): a replay of a real recorded run (five beats, the audit rows it wrote, the headline numbers from the committed result files). Prerendered, so Vercel serves static HTML: no login, no key, no call to the broker. `/tour` is in the guard's PUBLIC list in `ui/src/hooks.server.ts`; the sign-in page links to it.
 - [x] **`eval/export_tour.py`** records the beats against a running broker (the same scripted calls as the UI demo runner) and writes `ui/src/lib/tour-data.json`. The tamper beat edits one audit row through `--psql-cmd` and restores it in a `finally`; the script exits 1 if the chain doesn't verify afterwards. `--show --out -` prints the beats in the terminal and writes nothing (what the README tells visitors to run).

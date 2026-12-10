@@ -198,8 +198,15 @@ export function runSandbox(s: SandboxScenario): Promise<SandboxResult> {
 export async function decide(token: string, approvalId: string, approve: boolean) {
 	// Only an approval that this visitor's own agent token can see (same agent and session).
 	const mine = await pollApproval(token, approvalId);
-	if (mine.http === 404 || mine.http === 401) {
-		return { ok: false as const, status: 404, detail: 'that approval does not belong to your run' };
+	// Fail closed: go on only when the broker confirms it is this run's approval AND still pending (202).
+	if (mine.http !== 202) {
+		if (mine.http === 404 || mine.http === 401) {
+			return { ok: false as const, status: 404, detail: 'that approval does not belong to your run' };
+		}
+		if (mine.http === 200 || mine.http === 403) {
+			return { ok: false as const, status: 409, detail: 'that approval was already decided or has expired' };
+		}
+		return { ok: false as const, status: 503, detail: 'the gate did not answer, so nothing was recorded: try again' };
 	}
 	const r = await broker(`/approvals/${approvalId}/decision`, {
 		method: 'POST',

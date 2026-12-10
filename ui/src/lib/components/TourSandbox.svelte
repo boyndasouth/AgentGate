@@ -30,6 +30,7 @@
 	];
 
 	let enabled = $state(false);
+	let gate = $state<'waking' | 'ready' | 'slow'>('waking');
 	let running = $state<string | null>(null);
 	let deciding = $state(false);
 	let run = $state<Run | null>(null);
@@ -43,7 +44,26 @@
 		} catch {
 			enabled = false;
 		}
+		if (enabled) wake();
 	});
+
+	/** Wait for the broker (cold start). After 3 minutes, let the visitor try anyway. */
+	async function wake() {
+		const until = Date.now() + 180_000;
+		while (Date.now() < until) {
+			try {
+				const r = await fetch('/api/sandbox/wake');
+				if (r.ok && (await r.json()).ready === true) {
+					gate = 'ready';
+					return;
+				}
+			} catch {
+				/* try again */
+			}
+			await new Promise((done) => setTimeout(done, 3000));
+		}
+		gate = 'slow';
+	}
 
 	async function post<T>(url: string, body: unknown): Promise<{ ok: boolean; status: number; data: T & { detail?: string } }> {
 		const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -85,13 +105,21 @@
 			situation. When the gate holds a call for a person, <b>you</b> are that person: this card is what an approver would see in Slack.
 		</p>
 
+		{#if gate !== 'ready'}
+			<p class="muted small" role="status">
+				{gate === 'waking'
+					? 'Waking the gate up: it sleeps when idle, so this can take a minute or two.'
+					: 'The gate is slow to answer. You can try a scenario, or reload in a minute.'}
+			</p>
+		{/if}
+
 		<div class="groups">
 			{#each GROUPS as g}
 				<div class="grp">
 					<strong>{g.agent}</strong>
 					<span class="muted small">{g.blurb}</span>
 					{#each g.items as it}
-						<button class="btn" disabled={running !== null || deciding} onclick={() => start(it.id)}>
+						<button class="btn" disabled={gate === 'waking' || running !== null || deciding} onclick={() => start(it.id)}>
 							{running === it.id ? 'Running…' : it.label}
 						</button>
 						<span class="hint muted small">{it.hint}</span>

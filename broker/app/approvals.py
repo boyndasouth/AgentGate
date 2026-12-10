@@ -41,6 +41,10 @@ log = logging.getLogger("agentgate.approvals")
 _MAX_FIELD = 200      # chars per argument value shown to a human
 _MAX_FIELDS = 8
 
+# Public sandbox tools (eval/seed_sandbox.py). Anyone on the internet can trigger these, so their
+# approvals are never posted to the chat channel; the visitor decides them on the /tour page.
+QUIET_TOOL_PREFIX = "sbx."
+
 
 class Notifier(Protocol):
     """Implemented by app.slack.SlackApprovals. Kept abstract so Slack can be off."""
@@ -120,7 +124,7 @@ class ApprovalService:
     async def announce(self, conn: asyncpg.Connection, row: dict, audit_id: int) -> bool:
         """Post the Approve/Deny message. Best effort: if Slack is off or fails, the
         approval stays pending (decidable via the admin API) and times out as a deny."""
-        if self.notifier is None:
+        if self.notifier is None or row["tool"].startswith(QUIET_TOOL_PREFIX):
             return False
         try:
             posted = await self.notifier.post({**row, "audit_id": audit_id})
